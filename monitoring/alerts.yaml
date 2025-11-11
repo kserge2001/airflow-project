@@ -1,0 +1,18 @@
+groups:
+- name: airflow.rules
+  rules:
+  - alert: AirflowSchedulerDown
+    expr: absent(airflow_scheduler_heartbeat) or (airflow_scheduler_heartbeat == 0)
+    for: 2m
+    labels:
+      severity: page
+    annotations:
+      summary: "Airflow scheduler heartbeat missing"
+
+  - alert: HighTaskQueueLength
+    expr: sum by(queue) (airflow_task_queue_length) > 50
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      description: "Queue {{ $labels.queue }} has more than 50 tasks pending"
